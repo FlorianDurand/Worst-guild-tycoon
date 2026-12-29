@@ -12,12 +12,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Work+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<header><div id="scene"></div><h1 id="ttl">Worst Guild Tycoon</h1></header>
+<header><div id="scene"></div><h1 id="ttl">Worst Guild Tycoon</h1><button id="menu" data-a="settings" aria-label="Réglages" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h16M4 15h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></header>
 <div id="stats"></div>
 <main id="app"></main>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
 <script src="version.js"></script>
 <script src="pwa.js"></script>
 <script src="engine.js"></script>
 <script src="content.js"></script>
+<script src="stage.js"></script>
 <script src="ui.js"></script>
 </body></html>

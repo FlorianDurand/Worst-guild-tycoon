@@ -20,6 +20,7 @@ const party=S=>S.roster.find(h=>h.id===S.news.h);
 function setNews(S,k,x,calm){S.nl=S.nl||{};S.nl[x.id]=S.week;S.news={id:x.id,k,sum:{or:0,rep:0,g:0},...(x.e||{}),...(x.set?x.set(S):{})};
  if(k==='deal'){S.view='event';return}if(x.f)fx(S,x.f);if(x.go)x.go(S);S.news.t=typeof x.t==='function'?x.t(S):x.t}
 function draftNews(S,calm){const ok=x=>(!S.nl||S.nl[x.id]===undefined||S.week-S.nl[x.id]>=(x.cd||COOL))&&(!x.if||x.if(S)),P=L=>L.filter(ok),r=Math.random();
+ const first=!calm&&DEAL.find(x=>x.prio&&ok(x));if(first)return setNews(S,'deal',first);
  const re=P(REACT);if(re.length&&luck(.4))return setNews(S,'react',pick(re));
  const de=P(DEAL);if(!calm&&S.week>2&&de.length&&r<.34)return setNews(S,'deal',pick(de));
  const ne=P(NEWS);if(ne.length&&r<.74)return setNews(S,'news',pick(ne));
@@ -80,8 +81,9 @@ function ratio(S,c,team,b,f){let s=team.reduce((x,h)=>x+pow(h,f(h)),0);if(team.l
  return s/c.D+b.reduce((x,v,i)=>x+v*FOCUS[c.t][i]*.018,0)+(S.news.q||0)}
 const cost=S=>S.b.reduce((a,v)=>a+v*10,0);
 const alive=(S,r)=>r.team.map(i=>S.roster.find(h=>h.id===i)).filter(Boolean);
-function kill(S,r,h){// un stagiaire vivant prend toujours la place d'un titulaire
- const shield=h.c!=='stagiaire'&&alive(S,r).find(x=>x.c==='stagiaire');if(shield)h=shield;
+const SHIELD=.6;
+function kill(S,r,h){// un stagiaire vivant prend la place d'un titulaire dans SHIELD des cas
+ const shield=h.c!=='stagiaire'&&luck(SHIELD)&&alive(S,r).find(x=>x.c==='stagiaire');if(shield)h=shield;
  S.roster=S.roster.filter(x=>x!==h);const d={n:h.n,c:h.c,w:S.week,e:pick(CAUSES),s:!!shield};S.dead.push(d);r.dead.push(d);
  S.g=clamp(S.g+(h.c==='stagiaire'?8:h.c==='squelette'?1:13),0,100);
  if(S.up.necro&&h.c!=='squelette'&&Math.random()<.5){r.back.push({id:S.nid++,n:h.n,c:'squelette',l:h.l})}}
@@ -99,14 +101,20 @@ function reviews(S,r){const c=r.c,n=r.dead.length,no=v=>clamp(Math.round(v+(Math
  return[[c.who,no(1.5+q*5.5+b[2]*.2),main],['La Gazette',no(1+q*4.5+b[2]*.7),gaz],['Les familles',no(n?4-n+(S.up.nda?4:0)+b[2]*.2:8.5),fam],['Le syndicat',no(8-n*2+b[0]*.4-S.g/40),syn]].map(([w,s,x])=>({w,s,t:'«\u00a0'+x[0]+'\u00a0»',h:x[1]}))}
 function start(S){const c=S.contracts[S.ci],T=alive(S,{team:S.team}),sab=S.g>=70&&Math.random()<.4,B=eff(S),M=S.meth.find(x=>x.id===S.mid);if(sab)B[0]=0;if(M)M.f=Math.max(.3,M.f-.08);S.gold-=cost(S);const e=[...EV.keys()].sort(()=>Math.random()-.5).slice(0,2);
  S.run={c,tc:T.map(h=>h.c),pb:[...S.b],team:[...S.team],n:S.team.length,cls:[...new Set(alive(S,{team:S.team}).map(h=>h.c))],b:B,sab,diag:diagnose(S,c,T,B,sab),cost:cost(S),dq:0,or:0,rep:0,dead:[],back:[],ev:e,i:0,res:null,
-  base:ratio(S,c,T,B,h=>aff(h,c))};S.view='quest'}
+  base:ratio(S,c,T,B,h=>aff(h,c))};S.run.ph='walk';S.run.say=chat(S,S.run,false);S.view='quest'}
 function choose(S,k){const r=S.run,o=EV[r.ev[r.i]].o[k],x=o[2];r.dq+=x.q||0;r.or+=x.or||0;r.rep+=x.rep||0;S.g=clamp(S.g+(x.g||0),0,100);
  let d=r.dead.length;const a=alive(S,r);if(x.kill&&a.length&&Math.random()<x.kill)kill(S,r,pick(a));r.res={t:o[1],x,d:r.dead.slice(d)}}
-function next(S){const r=S.run;r.res=null;r.i++;if(r.i>=2||!alive(S,r).length)finish(S)}
+// une mission alterne marche (ph 'walk') et incident (ph 'event'), puis finit devant l'objectif (ph 'end') avant le rapport
+function next(S){const r=S.run;const mort=r.res?.d.length>0;r.res=null;r.i++;if(!alive(S,r).length)finish(S);else{r.ph='walk';r.say=chat(S,r,mort)}}
+const toReport=S=>{S.view='report'};
+function arrive(S){const r=S.run;if(r.i>=2)finish(S);else r.ph='event'}
+// réplique de marche : après un mort, sur le lieu, selon la classe, ou passe-partout
+function chat(S,r,mort){const T=alive(S,r);if(!T.length)return null;const h=pick(T),x=Math.random(),L=mort&&x<.75?WALK.mort:T.length===1&&x<.6?WALK.seul:x<.4?WALK.lieu[r.c.p]:x<.8?WALK.cls[h.c]:WALK.tous;
+ const ok=L.filter(t=>t!==r.say?.t);return{h:h.id,t:pick(ok.length?ok:L)}}
 function finish(S){const r=S.run,c=r.c;r.evd=r.dead.length;let q=clamp(r.base,0,1.5)+r.dq+(Math.random()-.5)*.2;
  if(!alive(S,r).length)q=Math.min(q,.5);
  const clerc=r.cls.includes('clerc')?.75:1;
- for(const h of alive(S,r)){const p=c.risk/2*(.17+.4*Math.max(0,1.15-q))*Math.max(.3,1-.1*r.b[0])*CLS[h.c].risk*clerc*(S.up.potions?.75:1);if(S.roster.includes(h)&&Math.random()<p)kill(S,r,h)}
+ for(const h of alive(S,r)){const p=c.risk/2*(.13+.33*Math.max(0,1.15-q))*Math.max(.3,1-.1*r.b[0])*CLS[h.c].risk*clerc*(S.up.potions?.75:1);if(S.roster.includes(h)&&Math.random()<p)kill(S,r,h)}
  r.q=q;r.out=q>=.9?2:q>=.6?1:0;const n=r.dead.length;
  r.pay=[0,Math.round(c.pay/2),c.pay][r.out];
  // un objectif bonus ne compte que si la mission n'est pas ratée
@@ -117,7 +125,7 @@ function finish(S){const r=S.run,c=r.c;r.evd=r.dead.length;let q=clamp(r.base,0,
  r.avg=r.avis.reduce((a,x)=>a+x.s,0)/4;r.drep=Math.round((r.avg-5.8)*1.6)*(c.kind==='noble'||c.kind==='royal'?2:1)-(c.kind==='louche'?4:0)+r.rep+(r.obj&&c.obj.rep||0);if(r.obj&&c.obj.g)S.g=clamp(S.g+c.obj.g,0,100);S.rep=clamp(S.rep+r.drep,0,100);
  r.new=[];for(const k of r.cls)for(const[id,l,v]of[[k+'q'+c.t,TYPES[c.t],CLS[k].q[c.t]],[k+'p'+c.p,PLACES[c.p],CLS[k].p[c.p]]])if(!S.know[id]){S.know[id]=1;r.new.push([CLS[k].n,l,v])}
  r.ups=[];if(r.out)for(const h of alive(S,r))if(Math.random()<.3+.25*r.out&&h.l<(h.c==='stagiaire'?3:9)){h.l++;r.ups.push(h.n)}
- S.roster.push(...r.back);r.loan=repay(S);r.net=r.bon+r.pay+r.or+r.ins-r.wages-r.rent-r.loan;S.gold+=r.net;S.hist=[...(S.hist||[]),{w:S.week,out:r.out,d:r.dead.length,kind:c.kind||''}].slice(-6);S.done++;if(r.out===2)S.ok++;S.view='report'}
+ S.roster.push(...r.back);r.loan=repay(S);r.net=r.bon+r.pay+r.or+r.ins-r.wages-r.rent-r.loan;S.gold+=r.net;S.hist=[...(S.hist||[]),{w:S.week,out:r.out,d:r.dead.length,kind:c.kind||''}].slice(-6);S.done++;if(r.out===2)S.ok++;r.ph='end'}
 function endWeek(S){S.run=null;S.team=[];S.msg='';labWeek(S);S.g=clamp(S.g-(S.up.cafe?8:4),0,100);
  if(S.g>=90){S.gold-=100;S.week++;S.g=45;S.strikeW=S.week;S.msg='Grève ! Le personnel a bloqué l’entrée avec des cercueils : 100 po et une semaine perdues.'}
  else if(S.g>=50&&Math.random()<1/3){const h=S.roster.filter(h=>wage(h)).sort((a,b)=>b.l-a.l)[0];if(h){S.roster=S.roster.filter(x=>x!==h);S.g=clamp(S.g-5,0,100);S.msg=`${h.n} (${CLS[h.c].n.toLowerCase()} niv. ${h.l}) démissionne. Sa lettre fait un mot, et il est grossier.`}}

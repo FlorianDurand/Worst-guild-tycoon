@@ -2,7 +2,7 @@
 // Une nouvelle version (version.js) est téléchargée en arrière-plan et s'affiche au lancement suivant.
 importScripts('./version.js');
 const CACHE='wgt-'+self.WGT_VERSION;
-const FILES=['./','./index.html','./style.css','./version.js','./pwa.js','./engine.js','./content.js','./ui.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
+const FILES=['./','./index.html','./style.css','./version.js','./pwa.js','./engine.js','./content.js','./stage.js','./ui.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 const FONTS='https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Work+Sans:wght@400;600;700&display=swap';
 // les polices sont un plus : si elles manquent, le jeu marche avec celles du téléphone
 async function fonts(c){

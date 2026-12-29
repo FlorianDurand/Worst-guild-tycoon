@@ -8,6 +8,7 @@ Aucune compilation, aucune dépendance, aucun serveur, aucune donnée envoyée :
 |---|---|
 | `engine.js` | règles et équilibrage, sans accès à la page |
 | `content.js` | quêtes, incidents, actualités, événements, avis |
+| `stage.js` | personnages et mission animée |
 | `ui.js`, `style.css` | écrans |
 | `pwa.js`, `sw.js`, `manifest.webmanifest` | installation et mode hors ligne |
 | `version.js` | numéro de version, à augmenter à chaque publication |

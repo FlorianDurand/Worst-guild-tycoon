@@ -14,7 +14,7 @@ window.WGT={
  install(){ask?.prompt();ask=null},
  onChange:null};
 addEventListener('beforeinstallprompt',e=>{if(ART)return;e.preventDefault();ask=e;window.WGT.onChange?.()});
-if(!ART&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!ART&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 // demande au système de ne pas effacer les parties tout seul
 if(!ART)navigator.storage?.persist?.().catch(()=>{});
 }

@@ -10,7 +10,7 @@ const CLS={
  voleur:{n:'Voleur',q:[-1,1,-1,2,0,1],p:[1,-1,0,0,1],risk:.9},
  barde:{n:'Barde',q:[1,-1,-1,0,2,1],p:[0,-1,-1,0,1],risk:1.2},
  clerc:{n:'Clerc',q:[2,0,0,-1,1,0],p:[0,-1,1,0,0],risk:.9},
- stagiaire:{n:'Stagiaire',q:[0,0,-1,0,0,0],p:[0,-1,-1,-1,1],risk:2},
+ stagiaire:{n:'Stagiaire',q:[0,0,-1,0,0,0],p:[0,-1,-1,-1,1],risk:1.4},
  squelette:{n:'Squelette',q:[-1,2,1,0,-2,-1],p:[0,1,2,0,-2],risk:1}};
 // poids utiles des budgets [équipement, préparation, communication]
 const FOCUS=[[1,2,1],[2,2,0],[3,1,0],[0,3,1],[0,1,3],[0,3,1]];
@@ -74,7 +74,19 @@ const REACT=[
  {id:'riche',cd:14,if:S=>S.gold>1500,t:'La Gazette évalue votre fortune. Vos employés savent lire.',f:{g:7}}];
 
 // choix : l libellé, if condition, c coût à avoir en caisse, f applique et renvoie le texte du résultat
+// CDI : signer est sûr, l'essai est un pari. Réglé en simulation pour que les deux rapportent autant en moyenne sur une partie
+// (profil normal, 5000 parties : écart inférieur à la marge d'erreur). mort, puis niveau 3 + prime, ou niveau 3 + trésor.
+const CDI={prix:43,mort:.5,star:.15,prime:30,tresor:150};
+function promote(S,h,l){h.c=pick(['guerrier','mage','voleur','barde','clerc']);h.l=l;fx(S,{g:-6})}
+const wants=S=>S.roster.find(h=>h.c==='stagiaire'&&h.l>2&&(h.ask||0)<=S.week);
 const DEAL=[
+ // un stagiaire qui atteint le niveau 3 demande un CDI : passe avant les autres événements
+ {id:'cdi',prio:1,cd:1,n:'Un stagiaire demande un CDI',if:S=>wants(S),set:S=>({h:wants(S).id}),t:(S,n,h)=>`${h.n} a survécu assez longtemps pour lire son contrat. Il voudrait un salaire, et un casque à sa taille.`,o:[
+  {l:()=>`Signer : ${CDI.prix} po`,c:()=>CDI.prix,f:(S,n,h)=>{fx(S,{or:-CDI.prix});promote(S,h,2);return`${h.n} est désormais ${CLS[h.c].n.toLowerCase()}. C’était le seul badge disponible.`}},
+  {l:()=>'Affronter le rat de la cave : 1 chance sur 2',f:(S,n,h)=>{const x=Math.random();if(x<CDI.mort){bury(S,h,'N’a pas validé sa période d’essai.');return'Le rat de la cave a été retenu pour le poste.'}
+   promote(S,h,3);const top=x>=1-CDI.star;fx(S,{or:top?CDI.tresor:CDI.prime});
+   return top?`Le rat dormait sur un trésor ! ${h.n} devient ${CLS[h.c].n.toLowerCase()} niv. 3, et tout le monde veut voir la cave.`:`Le rat a démissionné en laissant ses économies. ${h.n} devient ${CLS[h.c].n.toLowerCase()} niv. 3.`}},
+  {l:()=>'Prolonger le stage',f:(S,n,h)=>{if(luck(.6)){h.ask=S.week+5;fx(S,{g:5});return`${h.n} accepte, « pour l’expérience ». Il en a déjà beaucoup.`}leave(S,h);fx(S,{g:5});return`${h.n} est parti chez Épée-Discount. Ils lui ont donné un badge à son nom.`}}]},
  {id:'rancon',n:'Demande de rançon',if:S=>tits(S).length>1,set:S=>{const h=pick(tits(S));return{h:h.id,m:25+15*h.l}},t:(S,n,h)=>`Des gobelins détiennent ${cn(h)}. Leur lettre comporte trois fautes et un doigt, heureusement pas le sien.`,o:[
   {l:(S,n)=>`Payer ${n.m} po`,c:n=>n.m,f:(S,n,h)=>{fx(S,{or:-n.m,g:-4});return`${h.n} est de retour. Les gobelins ont envoyé un reçu.`}},
   {l:()=>'Proposer un stagiaire en échange',if:S=>intern(S),f:(S,n,h)=>{const i=intern(S);leave(S,i);fx(S,{g:7});return`Échange accepté. ${i.n} s’intègre très bien chez les gobelins : il a déjà un salaire.`}},
@@ -166,3 +178,33 @@ const PARTS=[['Casques réglementaires','Acier presque pur','Armures autonettoya
 
 const CAUSE={bad:{power:['Une équipe bien trop légère pour ce travail.','Équipe pas assez puissante'],b0:['Ils m’ont emprunté une épée. Et un casque.','Équipement insuffisant pour cette quête'],b1:['Équipe courageuse, mais personne n’avait lu le plan.','Préparation insuffisante pour cette quête'],b2:['Personne ne m’a prévenu de rien.','Communication insuffisante pour cette quête'],late:['Arrivés avec trois jours de retard, en soupirant.','Retards dus à la grogne'],sab:['Leurs épées étaient en mousse.','Équipement saboté'],news:['Toute l’équipe éternuait.','Événement de la semaine'],ev:['Tout allait bien jusqu’à cette décision absurde.','Vos choix pendant les incidents']},
  good:{power:['Ils ont fait ça avant le déjeuner.','Équipe largement assez puissante'],b0:['Quel matériel ! J’ai gardé une hallebarde.','Équipement bien dosé'],b1:['Ils avaient même prévu la pluie.','Préparation bien dosée'],b2:['On m’a tenu au courant toutes les heures.','Communication bien dosée'],news:['Ils brillaient un peu dans le noir.','Événement de la semaine'],ev:['Quel sang-froid face à l’imprévu.','Vos choix pendant les incidents']}};
+
+// ce que disent les personnages en marchant ; une bulle courte, 60 signes au plus
+const WALK={
+ lieu:[
+  ['Cet arbre, on l’a déjà vu trois fois.','Les champignons nous suivent, non ?','Il paraît que la forêt est fermée le mardi.','Quelque chose a craqué. C’était moi.'],
+  ['J’avais deux bottes en partant.','Le marais m’a dit bonjour.','Ça sent comme la cantine.','Ne touchez pas les bulles.'],
+  ['Il fait bon, pour une tombe.','Qui allume les torches, au fait ?','Le crâne de gauche ressemble au patron.','Parlez moins fort, ils dorment.'],
+  ['On ne pouvait pas prendre un contrat plat ?','La chèvre nous juge.','Si je tombe, dites que j’ai sauté.','L’air est pur. Il en manque un peu.'],
+  ['On passe devant la taverne. On passe.','Tiens, un avis de recherche. Jolie photo.','Quelqu’un a volé ma bourse. Vide, tant pis.','Souriez, il y a des témoins.']],
+ cls:{
+  guerrier:['Je peux taper maintenant ?','J’ai aiguisé la mauvaise épée.','Un plan ? J’ai une hache.'],
+  mage:['Techniquement, je pourrais nous téléporter.','J’ai lu un livre sur la marche.','Ne marchez pas dans ma lumière.'],
+  voleur:['J’ai trouvé ça par terre. Dans un sac. À quelqu’un.','Je n’ai rien pris. Rien de lourd.','Je passe par les toits, si ça gêne.'],
+  barde:['J’ai une chanson sur nous. Elle finit mal.','Couplet douze !','Qu’est-ce qui rime avec « embuscade » ?'],
+  clerc:['Je bénis l’équipe. Par prudence.','La résurrection n’est pas dans le forfait.','J’ai prié. Ça sonne occupé.'],
+  stagiaire:['C’est noté, le stage ?','Je passe devant ? Encore ?','On m’avait parlé d’un bureau.','J’ai les sacs. Tous les sacs.','Ma mère croit que je fais des photocopies.'],
+  squelette:['Je n’ai plus mal aux pieds.','C’était mieux de mon vivant. De peu.','J’ai perdu une côte. Continuez.']},
+ mort:['Il aurait voulu qu’on garde ses affaires.','Bon. Ça fait plus de sandwichs.','On ralentit ? Non ? D’accord.','Je prends sa place au chaud.','Personne ne marche derrière moi, merci.','C’était qui, déjà ?'],
+ seul:['Je suis donc chef d’équipe.','Réunion. Je suis pour.','Le groupe avance bien.'],
+ tous:['C’est encore loin ?','Qui a la carte ?','On est payés à l’heure ?','J’ai laissé le feu allumé.','Quelqu’un a prévenu quelqu’un ?']};
+
+// dernière image de la mission : [ratée, à moitié réussie, réussie] pour chaque type de quête
+const FIN=[
+ ['Le convoi est arrivé. En plusieurs convois.','Le client a reçu la moitié. La bonne moitié, selon nous.','Livré, presque dans les temps. Le fromage a voyagé en première classe.'],
+ ['La porte était ouverte. Elle s’est refermée.','La relique est à vous. Son socle aussi, il était collé.','Donjon vidé. Un avis a été laissé à l’entrée.'],
+ ['Le monstre remercie la guilde pour le déjeuner.','Le monstre est parti. Il a dit qu’il reviendrait.','Monstre éliminé. Il avait commencé, dit le rapport.'],
+ ['L’alarme fonctionne. C’est noté.','Le coffre est à vous. La clé est restée là-bas.','Objet emprunté. Personne n’a demandé quand vous le rendrez.'],
+ ['La guerre est déclarée. C’est une forme d’accord.','Un traité est signé. Personne n’a lu la page 2.','La paix est signée. Les deux camps vous détestent également.'],
+ ['Le coupable a mené l’enquête avec vous. Il a été très utile.','Mystère résolu à 60 %. Le reste est classé.','Coupable trouvé ! Il a avoué pendant votre pause.']];
+const FIN_VIDE='Personne n’est revenu pour raconter. Le client, lui, a bien reçu la facture.';

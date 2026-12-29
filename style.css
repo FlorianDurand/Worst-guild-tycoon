@@ -12,7 +12,7 @@ button.go{background:var(--btn);color:var(--btni)}button:disabled{opacity:.45;cu
 .good{color:var(--teal);font-weight:600}.bad{color:var(--red);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 header{position:relative;background:#f58ea3}
-#scene svg{display:block;width:100%;height:clamp(225px,42vw,340px);overflow:visible}#scene{overflow:hidden}
+#scene>svg{display:block;width:100%;height:clamp(225px,42vw,340px);overflow:visible}#scene{overflow:hidden}
 header h1{position:absolute;top:12px;left:max(16px,calc(50vw - 480px));color:#2c1033}
 #stats{background:#2c1033;color:#ffe8ec}
 #stats div{max-width:992px;margin:auto;padding:8px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -37,11 +37,43 @@ input[type=range]{width:100%;height:44px;accent-color:var(--teal);margin:0}
 .acc>button{display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;padding:0 2px;text-align:left}.acc{padding:8px 14px}.acc>button::after{content:'+';font-size:22px;font-weight:400}.acc>button[aria-expanded=true]::after{content:'−'}.acc>button small{margin-left:auto;font-weight:400}.acc>:last-child:not(button){margin-bottom:8px}.acc .hero{padding:4px 0;border-radius:0}
 .find{display:flex;justify-content:space-between;align-items:center;gap:10px}.find button{flex:none;padding:6px 14px}.news{background:var(--teal);color:var(--card);font-weight:600}
 .nw{flex-wrap:nowrap}p.obj{font-size:14px}.ln{font-size:13px}.pay{font:700 26px/1 "Grenze Gotisch",Georgia,serif;white-space:nowrap}.send{position:sticky;bottom:8px;padding:12px;box-shadow:0 0 0 4px var(--bg);z-index:2}.dm{display:flex;padding:8px 14px}
-@media(max-width:600px){#scene svg{height:150px}header h1{font-size:26px;top:8px}main{padding-top:12px;gap:10px}.card{padding:12px 14px;gap:8px}.grid{gap:8px}#stats div{padding-block:6px}.hero svg{width:44px;height:52px}.hero{grid-template-columns:44px minmax(0,1fr) auto;padding:6px 10px}h2{font-size:26px}h3{font-size:22px}}
-#gname{font:16px/1.4 'Work Sans',system-ui,sans-serif;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}header h1{right:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:4px}
+@media(max-width:600px){#scene>svg{height:150px}header h1{font-size:26px;top:8px}main{padding-top:12px;gap:10px}.card{padding:12px 14px;gap:8px}.grid{gap:8px}#stats div{padding-block:6px}.hero svg{width:44px;height:52px}.hero{grid-template-columns:44px minmax(0,1fr) auto;padding:6px 10px}h2{font-size:26px}h3{font-size:22px}}
+#gname{font:16px/1.4 'Work Sans',system-ui,sans-serif;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}header h1{right:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:4px}
 .step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:8px;border-radius:8px;font-size:15px}.step[aria-current]{background:var(--btn);color:var(--btni)}
 .big{font:700 44px/1 "Grenze Gotisch",Georgia,serif}
 .avis{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;animation:in .4s both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
 .fact{display:flex;justify-content:space-between;border-bottom:1px dashed currentColor;padding:5px 0}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:6px 2px;text-align:center}th:first-child{text-align:left}.scroll{overflow-x:auto}
 #gcode{font:16px/1.4 'Work Sans',system-ui,sans-serif;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}.tr{display:grid;gap:10px;margin-bottom:8px}.ver{text-align:center;opacity:.8}
+#menu{position:absolute;top:2px;right:max(8px,calc(50vw - 488px));width:44px;height:44px;padding:9px;background:none;color:#2c1033;display:grid;place-items:center}
+dialog{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;border:0;border-radius:16px;padding:16px;background:var(--card);color:var(--ink)}dialog[open]{display:grid;gap:12px}dialog::backdrop{background:rgb(44 16 51/.6)}dialog .acc{padding:0}
+/* mission : --h est la hauteur de la scène, tout le reste en dépend */
+.stage{--h:clamp(230px,46dvh,420px);position:relative;height:var(--h);overflow:hidden;isolation:isolate}
+.stage .sky{position:absolute;inset:0}.stage .sun{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%)}
+.ly{position:absolute;left:0;top:0;height:100%;width:calc(100% + var(--h)*2);background-repeat:repeat-x;background-size:calc(var(--h)*2) 100%;animation:slide var(--t) linear infinite;animation-play-state:paused;will-change:transform}
+.far{--t:30s}.mid{--t:11s}.gnd{--t:5s}.fore{--t:3.4s}@keyframes slide{to{transform:translate3d(calc(var(--h)*-2),0,0)}}
+.pal,.tomb{position:absolute;left:50%;bottom:calc(var(--h)*.105);transform:translateX(calc(var(--h)*var(--x) - 50%))}
+.pal{width:calc(var(--h)*.26);transition:transform .45s}.pal svg{display:block;width:100%;transform-origin:50% 100%;overflow:visible}
+.pal::after{content:'';position:absolute;left:18%;right:22%;bottom:-3%;height:7%;border-radius:50%;background:#2c1033;opacity:.3;z-index:-1}
+.tomb{width:calc(var(--h)*.13);animation:gone 5s linear forwards;animation-play-state:paused}@keyframes gone{to{transform:translateX(calc(var(--h)*(var(--x) - 2) - 50%))}}
+.lg{transform-box:fill-box;transform-origin:50% 0}
+.go .ly,.go .tomb{animation-play-state:running}.go .pal svg{animation:hop .26s ease-in-out var(--d) infinite alternate}.go .lg{animation:leg .26s ease-in-out var(--d) infinite alternate}.go .l2{animation-direction:alternate-reverse}
+@keyframes hop{from{transform:rotate(-2deg)}to{transform:translateY(-5%) rotate(2deg)}}@keyframes leg{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+.says p{position:absolute;bottom:calc(var(--h)*.47);left:clamp(8px,calc(50% + var(--h)*var(--x) - 110px),calc(100% - 228px));width:220px;padding:8px 12px;border-radius:12px;background:#fff;color:#2c1033;font-size:15px;line-height:1.3;text-align:center;font-weight:600;animation:pop .2s .05s both}
+.says i{position:absolute;bottom:calc(var(--h)*.47 - 8px);left:calc(50% + var(--h)*var(--x) - 8px);border:8px solid transparent;border-bottom:0;border-top-color:#fff;animation:pop .2s .05s both}
+.says b{position:absolute;bottom:calc(var(--h)*.16);right:10px;width:36px;height:36px;border-radius:50%;background:#c3152f;color:#fff;display:grid;place-items:center;font-size:23px;animation:pop .25s both}@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.trip{position:relative;isolation:isolate;display:flex!important;justify-content:space-between;padding:10px 28px 8px!important}.trip::before,.trip>i{content:'';position:absolute;top:20px;left:44px;z-index:-2;height:4px;width:calc(100% - 88px);background:#6b4a74;border-radius:2px}
+.trip>i{background:#ff9fb3;transform-origin:0 50%;transform:scaleX(var(--b))}.trip>i.run{animation:trip 1.5s linear both}@keyframes trip{from{transform:scaleX(var(--a))}}
+.trip span{position:relative;display:grid!important;justify-items:center;width:32px;font-weight:700}.trip span::before{content:'';position:absolute;top:0;width:24px;height:24px;border-radius:50%;background:#6b4a74;z-index:-1}.trip span.on::before{background:#ff9fb3}.trip span{line-height:24px;color:#ffe8ec}.trip span.on{color:#2c1033}.trip small{font-size:13px;line-height:1.3;font-weight:400;color:#ffe8ec;margin-top:3px}
+.mission header h1{color:#fff;text-shadow:0 1px 3px rgb(44 16 51/.8);z-index:2}.mission #menu{color:#fff;z-index:2}.mission #menu svg{filter:drop-shadow(0 1px 2px rgb(44 16 51/.8))}
+.skip{justify-self:center;background:none;text-decoration:underline;padding-inline:28px}
+.trip em{font-style:normal;height:24px}
+/* arrivée : l'objectif entre à la vitesse du sol (0,4 hauteur par seconde), puis révèle l'issue */
+.goal{position:absolute;left:50%;bottom:calc(var(--h)*.11);width:calc(var(--h)*.37);transform:translateX(calc(var(--h)*.33 - 50%))}.goal svg{display:block;width:100%}
+.last .goal{animation:near 1.5s linear both}@keyframes near{from{transform:translateX(calc(var(--h)*.93 - 50%))}}
+.out .goal svg{animation:bump .4s both}@keyframes bump{40%{transform:scale(1.12) translateY(-5%)}}
+.o2 .pal svg{animation:joy .36s ease-out var(--d) 6 alternate}@keyframes joy{to{transform:translateY(-22%)}}
+.o0 .pal{animation:flee 1.3s .25s ease-in both}.o0 .pal svg{transform:scaleX(-1)}.o0 .lg{animation:leg .16s var(--d) infinite alternate}@keyframes flee{to{transform:translateX(calc(var(--h)*(var(--x) - 1.6) - 50%))}}
+.tomb.new{animation:drop .35s ease-in both}@keyframes drop{from{opacity:0;transform:translateX(calc(var(--h)*var(--x) - 50%)) translateY(-60%)}}
+.says u{position:absolute;top:-12px;width:8px;height:12px;animation:rain 1.9s linear both}@keyframes rain{to{transform:translateY(calc(var(--h) + 20px)) rotate(500deg)}}
+.fin{animation:pop .3s .75s both}
