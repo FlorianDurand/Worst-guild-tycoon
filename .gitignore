@@ -1,0 +1,16 @@
+# secrets : rien de tout ça ne doit arriver dans ce dépôt public
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.keystore
+*.jks
+secrets/
+# local
+node_modules/
+.DS_Store
+.claude/settings.local.json
+__pycache__/
+*.log
+/tmp/
