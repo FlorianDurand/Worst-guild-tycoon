@@ -16,14 +16,14 @@ const CLS={
 const FOCUS=[[1,2,1],[2,2,0],[3,1,0],[0,3,1],[0,1,3],[0,3,1]];
 const BUD=['Équipement','Préparation','Communication'];
 const BHINT=['Moins de morts','Moins de surprises','Meilleurs avis'];
-const ERAS=[{n:'Taverne miteuse',rent:15,team:3,roster:6},{n:'Guilde locale',rent:40,team:4,roster:9,cost:400},{n:'Multinationale',rent:60,team:5,roster:12,cost:750}];
+const ERAS=[{n:'Taverne miteuse',rent:15,team:3,roster:6},{n:'Guilde locale',rent:40,team:4,roster:9,cost:400},{n:'Multinationale',rent:60,team:5,roster:12,cost:600}];
 const UP={
- assurance:{n:'Assurance-vie',c:150,d:'Bénéficiaire : la guilde. Chaque décès rapporte 30 po.'},
+ assurance:{n:'Assurance-vie',c:150,d:'Bénéficiaire : la guilde. Chaque décès rapporte 30 po, contre 10 po de cotisation par semaine.'},
  cafe:{n:'Machine à café',c:120,d:'La grogne baisse deux fois plus vite.'},
- potions:{n:'Potions en gros',c:180,d:'Périmées, mais utiles : un quart de décès en moins.'},
+ potions:{n:'Potions en gros',c:180,d:'Périmées, mais utiles : presque moitié moins de décès en fin de mission.'},
  nda:{n:'Clause de silence',c:140,d:'Les familles laissent de bien meilleurs avis.'},
- cata:{n:'Catapulte logistique',c:260,d:'Vos équipes arrivent plus vite : +12 % d’efficacité.'},
- necro:{n:'Nécromancien en CDD',c:320,d:'Un mort sur deux reprend le travail, sans salaire.'}};
+ cata:{n:'Catapulte logistique',c:260,d:'Vos équipes arrivent plus vite : +17 % d’efficacité.'},
+ necro:{n:'Nécromancien en CDD',c:320,d:'Quatre morts sur dix reprennent le travail, sans salaire.'}};
 const NAMES='Gontran,Kevin,Brunehilde,Aldebert,Josiane,Thibaut,Cunégonde,Enguerrand,Sandrine,Perceval,Mélusine,Régis,Isolde,Jean-Eudes,Gudule,Aymeric,Odile,Tancrède,Ginette,Lothaire,Monique,Godefroy,Clothilde,Didier,Hildegarde,Baudouin,Nadège,Childéric,Pépin,Yvette'.split(',');
 const CLIENTS=['Baronne de Trouille','Mairie de Bourbier','Marchand Pingrol','Confrérie des Tièdes','Roi Dagobert XII','Mamie Grisemine','Duc de Rabais','Syndicat des Meuniers'];
 const PITCH=[
@@ -37,6 +37,8 @@ const CAUSES=['A lu le panneau après.','Devait juste porter les sacs.','« C’
 
 const CALM=['Personne n’a rien assiégé. C’est louche.','Un dragon est passé. Il cherchait la mairie.','Le stagiaire a retrouvé la clé de la réserve. Elle était dans la réserve.','Quelqu’un a rangé la salle d’armes. On ne retrouve plus les armes.','La boîte à idées contient une idée : supprimer la boîte à idées.','Le puits a rendu un seau. Il en manquait trois.','Réunion sur les réunions. Une suite est prévue.','Un poulet est entré dans l’accueil. Il a été reçu.','Le barde s’entraîne. Tout le monde a soudain une course à faire.','Un client a dit merci. L’affaire est à l’étude.','La plante de l’entrée est morte. Aucune indemnité prévue.','Il a plu. La cave aussi.','Le fantôme du deuxième étage demande s’il y a un deuxième étage.','Journée portes ouvertes. Elles ne ferment plus.','L’épée magique a parlé. Pour ne rien dire.','Le cuisinier a tenté un plat. Le plat s’est défendu.','On a fêté l’anniversaire de quelqu’un. On ne sait plus qui.','Le corbeau postal est en congé. Bonne semaine à tous.'];
 const NEWS=[
+ {id:'krachou',cd:10,if:S=>ruled(S),t:'La Bourse panique. Personne ne sait pourquoi, mais tout le monde court. L’action baisse.',go:S=>mood(S,-.12,'Panique')},
+ {id:'euphorie',cd:10,if:S=>ruled(S),t:'La Bourse est euphorique. Quelqu’un a dit « synergie » à voix haute. L’action monte.',go:S=>mood(S,.12,'Euphorie')},
  {id:'lowcost',t:'La guilde low cost Épée-Discount casse les prix : contrats payés 15 % de moins.',e:{pay:.85}},
  {id:'panique',t:'Panique dans le royaume : contrats payés 25 % de plus.',e:{pay:1.25}},
  {id:'salon',t:'Salon de l’emploi : recrutement à moitié prix.',e:{hire:.5}},
@@ -59,6 +61,9 @@ const NEWS=[
  {id:'ecole',t:'L’École des Héros ferme. Un élève s’est installé chez vous sans demander.',go:S=>join(S),if:room}];
 
 const REACT=[
+ {id:'bulle',cd:10,if:S=>ruled(S)&&S.ipo.m>1.2,t:'Vos actions s’arrachent. Un boulanger a vendu son four pour en acheter deux.',f:{rep:2}},
+ {id:'krach',cd:10,if:S=>ruled(S)&&S.ipo.m<.8,t:'Vos actions servent de papier cadeau. Le papier cadeau coûte plus cher.',f:{g:4}},
+ {id:'cafe3',cd:14,if:S=>ruled(S),t:'Le Comte a visité les locaux. Il a demandé à quoi servaient les employés. Personne n’a su répondre.',f:{g:3}},
  {id:'record',if:S=>last(S)[0]?.d>1,t:S=>`La Gazette titre : « ${esc(S.name)} : ${last(S)[0].d} morts en une mission. Le stagiaire du mois est vacant. »`,f:{rep:-3}},
  {id:'zero',if:S=>last(S,2).length>1&&last(S,2).every(x=>!x.d),t:'Deux missions sans mort. La Gazette soupçonne une erreur de comptage.',f:{rep:3}},
  {id:'echec',if:S=>last(S)[0]?.out===0,t:'Un barde chante votre dernier échec à la taverne. Le refrain est entraînant.',f:{rep:-2}},
@@ -70,6 +75,8 @@ const REACT=[
  {id:'chorale',if:S=>recent(S,S.firedW),t:'Vos anciens employés ont fondé une chorale. Elle répète sous vos fenêtres.',f:{g:5}},
  {id:'cimetiere',cd:14,if:S=>S.dead.length>=10,t:S=>`Avec ${S.dead.length} tombes, la mairie vous facture l’entretien du cimetière : loyer +15 po cette semaine.`,e:{rent:15}},
  {id:'metre',cd:12,if:S=>S.loan&&S.loan.left>0,t:'Maître Grattesou a été vu dans vos couloirs. Il mesurait les portes.',f:{g:4}},
+ {id:'jouets',if:S=>last(S)[0]?.kind==='expe'&&last(S)[0].out===2,t:'Des enfants jouent à votre dernière expédition. Personne ne veut faire le stagiaire.',f:{rep:3}},
+ {id:'flop',if:S=>last(S)[0]?.kind==='expe'&&last(S)[0].out===0,t:'Les invendus de votre dernière légende servent à caler des tables.',f:{rep:-2}},
  {id:'vide',if:S=>S.gold<50&&S.week>2,t:'Le comptable a ouvert le coffre, soupiré, puis refermé le coffre.',f:{}},
  {id:'riche',cd:14,if:S=>S.gold>1500,t:'La Gazette évalue votre fortune. Vos employés savent lire.',f:{g:7}}];
 
@@ -80,6 +87,9 @@ const CDI={prix:43,mort:.5,star:.15,prime:30,tresor:150};
 function promote(S,h,l){h.c=pick(['guerrier','mage','voleur','barde','clerc']);h.l=l;fx(S,{g:-6})}
 const wants=S=>S.roster.find(h=>h.c==='stagiaire'&&h.l>2&&(h.ask||0)<=S.week);
 const DEAL=[
+ {id:'rachat',cd:12,n:'Une offre d’Épée-Discount',if:S=>ruled(S)&&S.ipo.part>30,set:S=>({m:Math.round(S.ipo.p*14)}),t:(S,n)=>`Votre concurrent veut 10 % de la guilde. Il en offre ${n.m} po, au lieu de ${S.ipo.p*10}. Il apportera ses propres épées. Ne les touchez pas.`,o:[
+  {l:(S,n)=>`Vendre 10 % pour ${n.m} po`,f:(S,n)=>{const v=n.m;S.gold+=v-S.ipo.p*10;cede(S);S.news.sum.or+=v;fx(S,{rep:-4});return`Épée-Discount siège à votre table. La table a déjà perdu un pied. Il vous reste ${S.ipo.part} %.`}},
+  {l:()=>'Refuser devant la presse',f:S=>{mood(S,.08,'Refus');fx(S,{rep:2});return'« Notre guilde n’est pas à vendre. » L’action monte. C’est à n’y rien comprendre.'}}]},
  // un stagiaire qui atteint le niveau 3 demande un CDI : passe avant les autres événements
  {id:'cdi',prio:1,cd:1,n:'Un stagiaire demande un CDI',if:S=>wants(S),set:S=>({h:wants(S).id}),t:(S,n,h)=>`${h.n} a survécu assez longtemps pour lire son contrat. Il voudrait un salaire, et un casque à sa taille.`,o:[
   {l:()=>`Signer : ${CDI.prix} po`,c:()=>CDI.prix,f:(S,n,h)=>{fx(S,{or:-CDI.prix});promote(S,h,2);return`${h.n} est désormais ${CLS[h.c].n.toLowerCase()}. C’était le seul badge disponible.`}},
@@ -169,8 +179,8 @@ const OBJ={
  zero:{m:1.6,t:()=>'aucun mort',ok:x=>x.dead===null?null:x.dead===0},
  pro:{m:1.2,t:()=>'aucun stagiaire dans l’équipe',ok:x=>!x.cls.includes('stagiaire')},
  duo:{m:1.5,t:()=>'deux personnes maximum',ok:x=>x.cls.length<=2},
- eco:{m:1.1,t:()=>'30 po de budget maximum',ok:x=>x.cost<=30},
- pub:{m:1,t:()=>'30 po payés en communication',ok:x=>x.b[2]>=3},
+ eco:{m:1.1,t:()=>'trois crans de budget au maximum',ok:x=>x.b[0]+x.b[1]+x.b[2]<=3},
+ pub:{m:1,t:()=>'trois crans payés en communication',ok:x=>x.b[2]>=3},
  form:{m:.9,t:()=>'deux stagiaires à former',ok:x=>x.cls.filter(c=>c==='stagiaire').length>1},
  mort:{m:.9,t:()=>'au moins un mort, pour faire vrai',ok:x=>x.dead===null?null:x.dead>0}};
 
@@ -208,3 +218,23 @@ const FIN=[
  ['La guerre est déclarée. C’est une forme d’accord.','Un traité est signé. Personne n’a lu la page 2.','La paix est signée. Les deux camps vous détestent également.'],
  ['Le coupable a mené l’enquête avec vous. Il a été très utile.','Mystère résolu à 60 %. Le reste est classé.','Coupable trouvé ! Il a avoué pendant votre pause.']];
 const FIN_VIDE='Personne n’est revenu pour raconter. Le client, lui, a bien reçu la facture.';
+
+// noms de légende : un morceau selon la quête, un selon le lieu ; le joueur peut écrire le sien
+const LEGEND={
+ t:[['Le Convoi','La Dernière Charrette','L’Escorte'],['La Chute','Le Donjon','Les Sept Couloirs'],['Le Massacre','La Grande Purge','Le Festin'],['Le Casse','L’Emprunt','Le Coup'],['Le Traité','La Paix','Les Excuses'],['Le Mystère','L’Énigme','La Disparition']],
+ p:[['de la Forêt molle','des Bois qui grattent','du Dernier Sapin'],['du Marais tiède','de la Vase royale','des Deux Bottes'],['de la Crypte à crédit','du Tombeau occupé','des Os rangés'],['du Mont Chauve','de la Chèvre noire','du Col fermé'],['de la Ville basse','du Pont payant','de la Taverne close']]};
+const TASTES=['boude','accepte','adore'];
+
+// titre de fin selon la valeur de la guilde
+const ENDS=[[0,'Petite entreprise, grand cimetière'],[3500,'PME redoutée des familles'],[6500,'Institution qu’on n’ose pas critiquer'],[10000,'Empire du risque externalisé'],[15000,'Trop gros pour être enterré']];
+
+// ---------- BOURSE ----------
+const HOLD={b:{n:'Baronne de Trouille',a:'à la Baronne'},c:{n:'Comte de la Particule',a:'au Comte'},m:{n:'Maître Grattesou',a:'à Maître Grattesou'}};
+// promesses : who actionnaire, n cible, now valeur actuelle, low si la cible est un plafond, or part d'un contrat versée en prime, up effet sur le cours
+const GOALS={
+ rec:{who:'b',n:S=>Math.round(goalPay(S)*2.2/50)*50,now:S=>S.ipo.rec,or:.5,up:.12,t:n=>`Encaisser ${n} po`,u:' po',q:'L’argent, c’est comme le personnel. Ça se renouvelle.',ok:'La Baronne a recompté deux fois. Elle a gardé la différence.',ko:'La Baronne a apporté sa propre scie.'},
+ mis:{who:'b',n:()=>2,now:S=>S.ipo.ok,or:.4,up:.12,t:n=>`Réussir ${n} missions`,u:'',q:'On me dit que vous en ratez. Je ne vous crois pas. Pas encore.',ok:'La Baronne applaudit. Avec deux doigts.',ko:'La Baronne a fait encadrer vos échecs. Il a fallu un deuxième mur.'},
+ rep:{who:'c',n:S=>Math.min(85,Math.max(35,S.rep+5)),now:S=>S.rep,or:.2,up:.22,t:n=>`Réputation à ${n} ou plus`,u:'',q:'Mes amis lisent la Gazette. Faites en sorte qu’ils me saluent.',ok:'On a salué le Comte à l’opéra. Il en parle encore.',ko:'Le Comte a dû entrer à l’opéra par la cuisine.'},
+ leg:{who:'c',if:S=>!S.tails.length||S.tails[0].left.length<3,n:()=>6,now:S=>S.ipo.leg,or:.3,up:.2,t:n=>`Une expédition notée ${n} ou plus`,u:'/10',q:'Je veux une légende. Avec un cheval, si possible.',ok:'Le Comte raconte la légende à table. Il y joue le premier rôle.',ko:'Le Comte avait déjà commandé le cheval.'},
+ dep:{who:'m',n:()=>3,now:S=>S.ipo.out,or:.1,up:.22,t:n=>`Se séparer de ${n} employés`,u:'',q:'La méthode est libre. Je ne juge pas.',ok:'Maître Grattesou a barré trois noms. Il a souri au troisième.',ko:'Maître Grattesou a compté les employés. Il en reste.'},
+ calme:{who:'m',low:1,n:()=>30,now:S=>S.g,or:.3,up:.12,t:n=>`Grogne à ${n} ou moins`,u:'',q:'Un personnel calme ne demande pas d’augmentation.',ok:'Maître Grattesou n’a entendu personne se plaindre. Il était au grenier.',ko:'Maître Grattesou a reçu une banderole. Elle parlait de lui.'}};
